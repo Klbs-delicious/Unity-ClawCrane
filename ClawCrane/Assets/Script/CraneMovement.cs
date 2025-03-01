@@ -74,11 +74,11 @@ public class CraneMovement : MonoBehaviour
             this.stateManager.SetCraneState(CraneState.LiftArm);
         }
 
-        // テスト的に運んだ処理
-        if (this.stateManager.GetCraneState() == CraneState.MovePrize)
-        {
-            this.stateManager.SetCraneState(CraneState.ReleasePrize);
-        }
+        //// テスト的に運んだ処理
+        //if (this.stateManager.GetCraneState() == CraneState.MovePrize)
+        //{
+        //    this.stateManager.SetCraneState(CraneState.ReleasePrize);
+        //}
 
     }
 
@@ -98,6 +98,12 @@ public class CraneMovement : MonoBehaviour
         if (_newState == CraneState.LiftArm)
         {
             StartCoroutine(this.MoveArmUp());
+        }
+
+        // 景品を出口に運ぶ
+        if (_newState == CraneState.MovePrize)
+        {
+            StartCoroutine(this.DeliverPrize());
         }
     }
 
@@ -151,5 +157,22 @@ public class CraneMovement : MonoBehaviour
 
         // 景品を運ぶ状態に遷移
         this.stateManager.SetCraneState(CraneState.MovePrize);
+    }
+
+    /*-----------------------------------------------
+     *  @brief  クレーンアームを出口に持っていく処理
+     -----------------------------------------------*/
+    private IEnumerator DeliverPrize()
+    {
+        // 出口まで移動する
+        while (this.transform.position.x < 7.5f)
+        {
+            this.transform.Translate(Vector3.right * this.verticalSpeed * Time.deltaTime);
+            yield return null;
+        }
+        this.transform.position = new Vector3(7.5f, this.transform.position.y, this.transform.position.z);
+
+        // 景品を落とす状態に遷移
+        this.stateManager.SetCraneState(CraneState.ReleasePrize);
     }
 }
