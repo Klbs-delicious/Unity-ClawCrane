@@ -9,6 +9,7 @@ using static CraneStateManager;
 
 public class CraneMovement : MonoBehaviour
 {
+    // クレーンの状態
     CraneStateManager stateManager;
 
     [Header("クレーンの移動")]
@@ -19,9 +20,6 @@ public class CraneMovement : MonoBehaviour
     [SerializeField]
     float dropPositionY = -5.0f;     // 降下位置
     float initPositionY = 0.0f;      // 初期位置
-
-    [Tooltip("クレーンの降下位置決定キー")]
-    public KeyCode craneDropKey = KeyCode.Space;
 
     // Start is called before the first frame update
     void Start()
@@ -54,7 +52,7 @@ public class CraneMovement : MonoBehaviour
     void Update()
     {
         // 左右移動
-        if (this.stateManager.GetCraneState() == CraneState.None)
+        if (this.stateManager.GetCraneState() == CraneState.MoveArm)
         { 
             // 入力情報の取得
             float horizontal = Input.GetAxis("Horizontal");
@@ -64,12 +62,24 @@ public class CraneMovement : MonoBehaviour
             this.transform.Translate(movement * this.horizontalSpeed * Time.deltaTime);
         }
 
-        // 位置を決定する
-        if (this.stateManager.currentState == CraneState.None && Input.GetKeyDown(this.craneDropKey))
+        // テスト的に移動する状態に
+        if (this.stateManager.GetCraneState() == CraneState.ArmIdle)
         {
-            Debug.Log("アームを下げる");
-            this.stateManager.SetCraneState(CraneState.MovingDown);
+            this.stateManager.SetCraneState(CraneState.MoveArm);
         }
+
+        // テスト的につかんだら持ち上げる
+        if (this.stateManager.GetCraneState() == CraneState.GrabItem)
+        {
+            this.stateManager.SetCraneState(CraneState.LiftArm);
+        }
+
+        // テスト的に運んだ処理
+        if (this.stateManager.GetCraneState() == CraneState.MovePrize)
+        {
+            this.stateManager.SetCraneState(CraneState.ReleasePrize);
+        }
+
     }
 
     /*------------------------------------------------
@@ -79,13 +89,13 @@ public class CraneMovement : MonoBehaviour
     void HandleCraneState(CraneState _newState)
     {
         // 下移動
-        if (_newState == CraneState.MovingDown)
+        if (_newState == CraneState.DropArm)
         {
             StartCoroutine(this.MoveArmDown());
         }
 
         // 上移動
-        if (_newState == CraneState.MovingUp)
+        if (_newState == CraneState.LiftArm)
         {
             StartCoroutine(this.MoveArmUp());
         }
@@ -106,9 +116,8 @@ public class CraneMovement : MonoBehaviour
         this.transform.position = new Vector3(this.transform.position.x, this.dropPositionY, this.transform.position.z);
         Debug.Log("アームが降下した");
 
-        // 次の状態に遷移
-        //this.stateManager.SetCraneState(CraneState.Grabbing);
-        this.stateManager.SetCraneState(CraneState.MovingUp);
+        // つかむ状態に遷移
+        this.stateManager.SetCraneState(CraneState.CloseArm);
     }
 
     /*---------------------------------------
@@ -126,8 +135,7 @@ public class CraneMovement : MonoBehaviour
         this.transform.position = new Vector3(this.transform.position.x, this.initPositionY, this.transform.position.z);
         Debug.Log("アームが初期Yにもどった");
 
-        // 次の状態に遷移
-        //this.stateManager.SetCraneState(CraneState.Grabbing);
-        this.stateManager.SetCraneState(CraneState.None);
+        // 景品を運ぶ状態に遷移
+        this.stateManager.SetCraneState(CraneState.MovePrize);
     }
 }

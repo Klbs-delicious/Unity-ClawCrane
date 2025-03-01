@@ -9,17 +9,21 @@ using static CraneStateManager;
 
 public class CraneStateManager : MonoBehaviour
 {
+    // アームの状態
     public enum CraneState
     {
-        None,             // 初期状態
-        MovingDown,       // アームが降下中
-        Grabbing,         // 景品をつかもうとしている
-        Holding,          // 景品をつかんでいる状態
-        MovingUp,         // アームが上昇中
-        Releasing         // 景品をリリース中
+        ArmIdle,      // 待機状態
+        MoveArm,      // 移動状態
+        OpenArm,      // 開状態
+        DropArm,      // 下降状態
+        CloseArm,     // 閉状態
+        GrabItem,     // 掴み状態
+        LiftArm,      // 上昇状態
+        MovePrize,    // 景品移動状態
+        ReleasePrize  // 景品落下状態
     }
 
-    public CraneState currentState = CraneState.None;   
+    public CraneState currentState = CraneState.ArmIdle;   
 
     // 状態更新のイベント定義
     public delegate void OnStateChanged(CraneState _newState);
@@ -32,7 +36,7 @@ public class CraneStateManager : MonoBehaviour
     public void SetCraneState(CraneState _newState)
     {
         this.currentState = _newState;
-
+        Debug.Log("状態が" + _newState + "に変更されました");
         // 購読者がいた場合イベントを通知
         if (StateChanged != null)
         {
