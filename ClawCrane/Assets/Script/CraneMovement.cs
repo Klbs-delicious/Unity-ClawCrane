@@ -106,6 +106,13 @@ public class CraneMovement : MonoBehaviour
      ---------------------------------------*/
     private IEnumerator MoveArmDown()
     {
+        // 状態が違った場合は処理を終了する
+        if (this.stateManager.GetCraneState() != CraneState.DropArm)
+        {
+            Debug.Log("アームの降下処理を中止");
+            yield break;
+        }
+
         // 降下しきるまで落下させる
         while (this.transform.position.y > this.dropPositionY)
         {
@@ -125,6 +132,13 @@ public class CraneMovement : MonoBehaviour
      ---------------------------------------*/
     private IEnumerator MoveArmUp()
     {
+        // 状態が違った場合は処理を終了する
+        if (this.stateManager.GetCraneState() != CraneState.LiftArm)
+        {
+            Debug.Log("アームの上昇処理を中止");
+            yield break;
+        }
+
         // 上昇しきるまで落下させる
         while (this.transform.position.y < this.initPositionY)
         {
