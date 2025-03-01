@@ -6,17 +6,22 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using static CraneStateManager;
+
 public class CraneMovement : MonoBehaviour
 {
     CraneStateManager stateManager;
 
-    // クレーンの移動
-    public float speed = 5.0f;              // 左右移動速度
-    public float dropSpeed = 2.0f;          // 降下速度
-    public float dropPositionY = -10.0f;    // 降下位置
-    float initPositionY = 0.0f;             // 初期位置
+    [Header("クレーンの移動")]
+    [SerializeField]
+    float horizontalSpeed = 5.0f;    // 左右移動速度
+    [SerializeField]
+    float verticalSpeed = 2.0f;      // 上下移動速度
+    [SerializeField]
+    float dropPositionY = -5.0f;     // 降下位置
+    float initPositionY = 0.0f;      // 初期位置
 
-    public KeyCode armDownKey = KeyCode.Space;
+    [Tooltip("クレーンの降下位置決定キー")]
+    public KeyCode craneDropKey = KeyCode.Space;
 
     // Start is called before the first frame update
     void Start()
@@ -56,11 +61,11 @@ public class CraneMovement : MonoBehaviour
 
             // クレーンの移動
             Vector3 movement = new Vector3(horizontal, 0.0f, 0.0f);
-            this.transform.Translate(movement * this.speed * Time.deltaTime);
+            this.transform.Translate(movement * this.horizontalSpeed * Time.deltaTime);
         }
 
         // 位置を決定する
-        if (this.stateManager.currentState == CraneState.None && Input.GetKeyDown(this.armDownKey))
+        if (this.stateManager.currentState == CraneState.None && Input.GetKeyDown(this.craneDropKey))
         {
             Debug.Log("アームを下げる");
             this.stateManager.SetCraneState(CraneState.MovingDown);
@@ -95,7 +100,7 @@ public class CraneMovement : MonoBehaviour
         while (this.transform.position.y > this.dropPositionY)
         {
             Debug.Log("アームを落としている");
-            this.transform.Translate(Vector3.down * this.dropSpeed * Time.deltaTime);
+            this.transform.Translate(Vector3.down * this.verticalSpeed * Time.deltaTime);
             yield return null;
         }
         this.transform.position = new Vector3(this.transform.position.x, this.dropPositionY, this.transform.position.z);
@@ -115,7 +120,7 @@ public class CraneMovement : MonoBehaviour
         while (this.transform.position.y < this.initPositionY)
         {
             Debug.Log("アームを上げている");
-            this.transform.Translate(Vector3.up * this.dropSpeed * Time.deltaTime);
+            this.transform.Translate(Vector3.up * this.verticalSpeed * Time.deltaTime);
             yield return null;
         }
         this.transform.position = new Vector3(this.transform.position.x, this.initPositionY, this.transform.position.z);
